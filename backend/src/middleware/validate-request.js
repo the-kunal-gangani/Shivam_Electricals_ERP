@@ -1,13 +1,11 @@
-import { failure } from '../../utils/api-response.js';
+import { failure } from '../utils/api-response.js';
 
 function collect(result, errors) {
   if (result.success) return result.data;
-
   for (const issue of result.error.issues) {
     const key = issue.path.length ? issue.path.join('.') : 'body';
     if (!(key in errors)) errors[key] = issue.message;
   }
-
   return undefined;
 }
 

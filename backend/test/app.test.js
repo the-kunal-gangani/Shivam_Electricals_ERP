@@ -31,6 +31,14 @@ test('product routes require authentication', async () => {
   assert.deepEqual(response.body.errors, {});
 });
 
+test('dealer routes require authentication', async () => {
+  const response = await request(app).post('/api/v1/dealers');
+
+  assert.equal(response.status, 401);
+  assert.equal(response.body.success, false);
+  assert.deepEqual(response.body.errors, {});
+});
+
 test('unknown routes use the API error envelope', async () => {
   const response = await request(app).get('/api/v1/not-found');
 

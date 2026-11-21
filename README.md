@@ -223,6 +223,14 @@ Current Phase 1 endpoints:
 | PATCH | `/api/v1/products/:id/variants/:variantId/rates` | Edit rates with history (Admin only) |
 | POST | `/api/v1/products/rates/bulk` | Bulk-edit rates (Admin only) |
 | GET | `/api/v1/products/:id/rate-history` | View rate history (Admin only) |
+| GET | `/api/v1/dealers` | Search and paginate dealers |
+| GET | `/api/v1/dealers/types` | List dealer types and default credit limit |
+| POST | `/api/v1/dealers` | Create a dealer |
+| GET | `/api/v1/dealers/:id` | Get a dealer |
+| PATCH | `/api/v1/dealers/:id` | Update dealer details |
+| POST | `/api/v1/dealers/:id/opening-balance` | Set opening balance (Admin only) |
+| POST | `/api/v1/dealers/:id/adjustments` | Adjust dealer balance (Admin only) |
+| GET | `/api/v1/dealers/:id/ledger` | View dealer ledger (Admin only) |
 
 Authenticated shop-scoped requests may include the `X-Store-Id` header. Staff
 are restricted to assigned active stores; Admin users may select any active

@@ -14,7 +14,7 @@ import {
   updateRatesSchema,
   variantParamsSchema
 } from './products.schemas.js';
-import { validateRequest } from './products.validate.js';
+import { validateRequest } from '../../middleware/validate-request.js';
 
 export const productsRouter = Router();
 
