@@ -11,7 +11,9 @@
     "start": "node src/server.js",
     "test": "node --test",
     "lint": "node --check src/server.js",
-    "seed": "node src/scripts/seed.js"
+    "seed": "node src/scripts/seed.js",
+    "import-catalogue": "node scripts/import-catalogue.js",
+    "smoke": "node scripts/smoke-test.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",

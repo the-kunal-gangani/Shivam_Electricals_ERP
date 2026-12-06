@@ -8,7 +8,7 @@ const rateHistorySchema = new Schema(
     variantId: { type: Schema.Types.ObjectId, required: true },
     field: {
       type: String,
-      enum: ['mrp', 'wholesaleRate', 'retailRate', 'costRate'],
+      enum: ['mrp', 'dealerPrice', 'wholesaleRate', 'retailRate', 'costRate'],
       required: true
     },
     oldPaise: { type: Number, default: null },

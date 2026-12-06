@@ -37,6 +37,10 @@ function variantDocFromInput(input) {
     label: input.label,
     reorderLevel: input.reorderLevel ?? 0,
     mrpPaise: input.mrp === undefined || input.mrp === null ? null : toPaise(input.mrp),
+    dealerPricePaise:
+      input.dealerPrice === undefined || input.dealerPrice === null
+        ? null
+        : toPaise(input.dealerPrice),
     wholesalePaise:
       input.wholesaleRate === undefined || input.wholesaleRate === null
         ? null
@@ -87,6 +91,7 @@ export async function listProducts(user, query) {
   if (viewer.canManage && query.unpriced) {
     filter.variants = { $elemMatch: { wholesalePaise: null, isActive: true } };
   }
+  if (viewer.canManage && query.needsReview) filter.needsReview = true;
 
   const find = Product.find(filter)
     .sort(SORT)
@@ -183,6 +188,7 @@ export async function addVariant(user, id, input) {
   const added = product.variants[product.variants.length - 1];
   const changes = [
     ['mrp', doc.mrpPaise],
+    ['dealerPrice', doc.dealerPricePaise],
     ['wholesaleRate', doc.wholesalePaise],
     ['retailRate', doc.retailPaise],
     ['costRate', doc.costPaise]

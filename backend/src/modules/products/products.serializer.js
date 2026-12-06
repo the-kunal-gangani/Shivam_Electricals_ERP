@@ -13,7 +13,7 @@ export function viewerOf(user) {
 export function productSelect(viewer) {
   const hidden = [];
   if (!viewer.canSeeRetail) hidden.push('variants.retailPaise', 'variants.mrpPaise');
-  if (!viewer.canSeeCost) hidden.push('variants.costPaise');
+  if (!viewer.canSeeCost) hidden.push('variants.costPaise', 'variants.dealerPricePaise');
   return hidden.map((field) => `-${field}`).join(' ');
 }
 
@@ -31,13 +31,16 @@ function serializeVariant(variant, viewer) {
     out.retailRate = fromPaise(variant.retailPaise);
     out.mrp = fromPaise(variant.mrpPaise);
   }
-  if (viewer.canSeeCost) out.costRate = fromPaise(variant.costPaise);
+  if (viewer.canSeeCost) {
+    out.costRate = fromPaise(variant.costPaise);
+    out.dealerPrice = fromPaise(variant.dealerPricePaise);
+  }
 
   return out;
 }
 
 export function serializeProduct(product, viewer) {
-  return {
+  const out = {
     id: String(product._id),
     brand: product.brand,
     series: product.series ?? null,
@@ -50,6 +53,10 @@ export function serializeProduct(product, viewer) {
     isActive: product.isActive,
     variants: product.variants.map((variant) => serializeVariant(variant, viewer))
   };
+
+  if (viewer.canManage) out.needsReview = Boolean(product.needsReview);
+
+  return out;
 }
 
 export function serializeHistory(entry) {

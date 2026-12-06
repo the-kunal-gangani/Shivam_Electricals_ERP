@@ -1,5 +1,6 @@
 export const RATE_FIELDS = Object.freeze({
   mrp: 'mrpPaise',
+  dealerPrice: 'dealerPricePaise',
   wholesaleRate: 'wholesalePaise',
   retailRate: 'retailPaise',
   costRate: 'costPaise'

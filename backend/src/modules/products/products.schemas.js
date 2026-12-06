@@ -14,6 +14,7 @@ const rupees = z
 const optionalRate = rupees.nullable().optional();
 const rateFields = {
   mrp: optionalRate,
+  dealerPrice: optionalRate,
   wholesaleRate: optionalRate,
   retailRate: optionalRate,
   costRate: optionalRate
@@ -37,6 +38,7 @@ export const listQuerySchema = z.object({
   brand: z.string().trim().max(60).optional(),
   category: z.string().trim().max(60).optional(),
   unpriced: z.enum(['true', 'false']).optional().transform((value) => value === 'true'),
+  needsReview: z.enum(['true', 'false']).optional().transform((value) => value === 'true'),
   includeInactive: z.enum(['true', 'false']).optional().transform((value) => value === 'true')
 });
 
@@ -67,7 +69,8 @@ export const updateProductSchema = z
     hsn: z.string().trim().max(12).optional(),
     unit: z.string().trim().min(1).max(12).optional(),
     packSize: z.number().int().min(1).max(100000).optional(),
-    isActive: z.boolean().optional()
+    isActive: z.boolean().optional(),
+    needsReview: z.boolean().optional()
   })
   .refine((value) => Object.keys(value).length > 0, { message: 'Nothing to update' });
 

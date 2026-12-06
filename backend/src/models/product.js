@@ -16,12 +16,22 @@ const paise = {
 const variantSchema = new Schema({
   label: { type: String, required: true, trim: true, default: 'Standard' },
   mrpPaise: paise,
+  dealerPricePaise: paise,
   wholesalePaise: paise,
   retailPaise: paise,
   costPaise: paise,
   reorderLevel: { type: Number, default: 0, min: 0 },
   isActive: { type: Boolean, default: true }
 });
+
+const importMetaSchema = new Schema(
+  {
+    file: { type: String },
+    page: { type: String },
+    review: { type: [String], default: [] }
+  },
+  { _id: false }
+);
 
 const productSchema = new Schema(
   {
@@ -41,6 +51,8 @@ const productSchema = new Schema(
       }
     },
     isActive: { type: Boolean, default: true },
+    needsReview: { type: Boolean, default: false },
+    importMeta: { type: importMetaSchema, select: false },
     searchText: { type: String, select: false }
   },
   { timestamps: true }
@@ -48,7 +60,7 @@ const productSchema = new Schema(
 
 productSchema.index({ brand: 1, category: 1, name: 1 });
 productSchema.index({ code: 1 });
-productSchema.index({ searchText: 1 });
+productSchema.index({ needsReview: 1 });
 
 productSchema.pre('save', function () {
   this.searchText = buildSearchText(this);

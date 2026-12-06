@@ -34,6 +34,7 @@ test('staff product serialization excludes protected prices', () => {
       wholesalePaise: 8000,
       retailPaise: 9000,
       mrpPaise: 10000,
+      dealerPricePaise: 8500,
       costPaise: 7000
     }]
   }, viewer);
@@ -42,4 +43,6 @@ test('staff product serialization excludes protected prices', () => {
   assert.equal('retailRate' in product.variants[0], false);
   assert.equal('mrp' in product.variants[0], false);
   assert.equal('costRate' in product.variants[0], false);
+  assert.equal('dealerPrice' in product.variants[0], false);
+  assert.equal('dealerPrice' in product.variants[0], false);
 });

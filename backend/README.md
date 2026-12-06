@@ -15,6 +15,17 @@ Set `MONGODB_URI`, `JWT_ACCESS_SECRET`, and `JWT_REFRESH_SECRET` in `.env`
 before starting the server. The server intentionally fails to start when the
 database cannot be reached; `/api/v1/health` reports readiness after startup.
 
+Against a running dev server and test database, run the database smoke checks:
+
+```powershell
+npm run smoke
+```
+
+Set `SMOKE_API_URL`, `SMOKE_ADMIN_IDENTIFIER`, and `SMOKE_ADMIN_PASSWORD`
+(or use the corresponding `SEED_ADMIN_*` values). The script checks login,
+refresh, staff permissions, product price visibility, dealer opening-balance
+idempotency, and repeated rate-patch history. It removes the records it creates.
+
 ## Endpoints
 
 - `GET /api/v1/hello` - deployment smoke test
