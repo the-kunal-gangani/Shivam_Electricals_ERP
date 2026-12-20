@@ -1,0 +1,17 @@
+{
+  "summary": {
+    "products": 727,
+    "variants": 997,
+    "productsNeedingReview": 209,
+    "variantsWithNoCataloguePrice": 20,
+    "invalidRows": 0,
+    "malformedRows": 0,
+    "priceConflicts": 0,
+    "byBrand": {
+      "Western": 579,
+      "Macular": 105,
+      "Saleflo": 43
+    }
+  },
+  "invalid": []
+}
