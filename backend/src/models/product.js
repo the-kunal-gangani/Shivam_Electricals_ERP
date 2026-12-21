@@ -21,6 +21,11 @@ const variantSchema = new Schema({
   retailPaise: paise,
   costPaise: paise,
   reorderLevel: { type: Number, default: 0, min: 0 },
+  stockQty: {
+    type: Number,
+    default: 0,
+    validate: { validator: Number.isInteger, message: 'Stock must be a whole number of pieces.' }
+  },
   isActive: { type: Boolean, default: true }
 });
 

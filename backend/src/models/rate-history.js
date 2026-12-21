@@ -14,7 +14,7 @@ const rateHistorySchema = new Schema(
     oldPaise: { type: Number, default: null },
     newPaise: { type: Number, default: null },
     changedBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    source: { type: String, enum: ['manual', 'bulk', 'import'], default: 'manual' }
+    source: { type: String, enum: ['manual', 'bulk', 'import', 'stock'], default: 'manual' }
   },
   { timestamps: { createdAt: true, updatedAt: false } }
 );

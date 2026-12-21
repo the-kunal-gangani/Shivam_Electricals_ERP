@@ -18,11 +18,16 @@ export function productSelect(viewer) {
 }
 
 function serializeVariant(variant, viewer) {
+  const stockQty = variant.stockQty ?? 0;
+  const reorderLevel = variant.reorderLevel ?? 0;
+
   const out = {
     id: String(variant._id),
     label: variant.label,
     isActive: variant.isActive,
-    reorderLevel: variant.reorderLevel ?? 0,
+    stockQty,
+    reorderLevel,
+    lowStock: reorderLevel > 0 && stockQty <= reorderLevel,
     wholesaleRate: fromPaise(variant.wholesalePaise),
     rateSet: variant.wholesalePaise !== null && variant.wholesalePaise !== undefined
   };

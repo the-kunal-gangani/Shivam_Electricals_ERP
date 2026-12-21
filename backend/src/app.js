@@ -8,6 +8,7 @@ import { storesRouter } from './modules/stores/stores.routes.js';
 import { usersRouter } from './modules/users/users.routes.js';
 import { productsRouter } from './modules/products/products.routes.js';
 import { dealersRouter } from './modules/dealers/dealers.routes.js';
+import { stockRouter } from './modules/stock/stock.route.js';
 import { failure, success } from './utils/api-response.js';
 import { notFound, errorHandler } from './middleware/error-handler.js';
 import { globalLimiter, loginLimiter } from './middleware/rate-limit.js';
@@ -48,6 +49,7 @@ export function createApp() {
   app.use('/api/v1/users', usersRouter);
   app.use('/api/v1/products', productsRouter);
   app.use('/api/v1/dealers', dealersRouter);
+  app.use('/api/v1/stock', stockRouter);
   app.use(notFound);
   app.use(errorHandler);
   return app;
