@@ -21,7 +21,7 @@ async function inTransaction(work) {
 
 export async function moveStock(
     session,
-    { productId, variantId, qty, type, userId, buyingRatePaise = null, supplier, reference, note, allowNegative = true, storeId = null }
+    { productId, variantId, qty, type, userId, buyingRatePaise = null, supplier, reference, note, allowNegative = true, storeId = null, billId = null }
 ) {
     const updated = await Product.findOneAndUpdate(
         { _id: productId, 'variants._id': variantId },
@@ -39,7 +39,7 @@ export async function moveStock(
     if (!allowNegative && balanceAfter < 0) throw new StockRuleError('Stock cannot go below zero.');
 
     await StockLedger.create(
-        [{ productId, variantId, type, qty, balanceAfter, buyingRatePaise, supplier, reference, note, storeId, createdBy: userId }],
+        [{ productId, variantId, type, qty, balanceAfter, buyingRatePaise, supplier, reference, note, storeId, billId, createdBy: userId }],
         { session }
     );
 

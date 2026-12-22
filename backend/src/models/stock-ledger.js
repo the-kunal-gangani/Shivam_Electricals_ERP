@@ -19,6 +19,7 @@ const stockLedgerSchema = new Schema(
         supplier: { type: String, trim: true },
         reference: { type: String, trim: true },
         note: { type: String, trim: true },
+        billId: { type: Schema.Types.ObjectId, ref: 'Bill', default: null },
         storeId: { type: Schema.Types.ObjectId, ref: 'Store', default: null },
         createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true }
     },
