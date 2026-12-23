@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const { Schema } = mongoose;
 
-export const STOCK_TYPES = ['opening', 'purchase', 'adjustment', 'sale', 'sale_cancel', 'return'];
+export const STOCK_TYPES = ['opening', 'purchase', 'adjustment', 'sale', 'sale_cancel', 'return', 'replacement'];
 
 const stockLedgerSchema = new Schema(
     {
