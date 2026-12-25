@@ -69,6 +69,7 @@ const billSchema = new Schema(
 );
 
 billSchema.index({ status: 1, createdAt: -1 });
+billSchema.index({ status: 1, finalizedAt: -1 });
 billSchema.index({ dealerId: 1, createdAt: -1 });
 billSchema.index({ createdBy: 1, createdAt: -1 });
 billSchema.index({ finalizedAt: -1 });

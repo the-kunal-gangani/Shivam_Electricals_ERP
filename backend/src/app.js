@@ -15,6 +15,7 @@ import { notFound, errorHandler } from './middleware/error-handler.js';
 import { globalLimiter, loginLimiter } from './middleware/rate-limit.js';
 import { paymentsRouter } from './modules/payments/payments.routes.js';
 import { returnsRouter } from './modules/returns/returns.routes.js';
+import { reportsRouter } from './modules/reports/reports.routes.js';
 
 export function createApp() {
   const app = express();
@@ -56,6 +57,7 @@ export function createApp() {
   app.use('/api/v1/bills', billsRouter);
   app.use('/api/v1/payments', paymentsRouter);
   app.use('/api/v1/returns', returnsRouter);
+  app.use('/api/v1/reports', reportsRouter);
   app.use(notFound);
   app.use(errorHandler);
   return app;
