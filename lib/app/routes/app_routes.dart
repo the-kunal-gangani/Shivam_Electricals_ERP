@@ -5,6 +5,8 @@ class AppRoutes {
   static const String login = '/login';
   static const String adminHome = '/admin';
   static const String staffHome = '/staff';
+  static const String productPicker = '/pick/product';
+  static const String dealerPicker = '/pick/dealer';
 
   static String homeFor(UserRole? role) {
     return switch (role) {

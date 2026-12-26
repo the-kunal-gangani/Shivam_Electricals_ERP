@@ -8,6 +8,10 @@ import 'package:shivam_electricals/features/auth/views/login_view.dart';
 import 'package:shivam_electricals/features/dashboard/bindings/dashboard_binding.dart';
 import 'package:shivam_electricals/features/dashboard/views/admin_home_view.dart';
 import 'package:shivam_electricals/features/dashboard/views/staff_home_view.dart';
+import 'package:shivam_electricals/features/dealers/bindings/dealer_picker_binding.dart';
+import 'package:shivam_electricals/features/dealers/views/dealer_picker_view.dart';
+import 'package:shivam_electricals/features/products/bindings/product_picker_binding.dart';
+import 'package:shivam_electricals/features/products/views/product_picker_view.dart';
 import 'package:shivam_electricals/features/splash/bindings/splash_binding.dart';
 import 'package:shivam_electricals/features/splash/views/splash_view.dart';
 
@@ -34,6 +38,18 @@ class AppPages {
       page: () => const StaffHomeView(),
       binding: DashboardBinding(),
       middlewares: [AuthMiddleware(), RoleMiddleware(UserRole.staff)],
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.productPicker,
+      page: () => const ProductPickerView(),
+      binding: ProductPickerBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.dealerPicker,
+      page: () => const DealerPickerView(),
+      binding: DealerPickerBinding(),
+      middlewares: [AuthMiddleware()],
     ),
   ];
 }

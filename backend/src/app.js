@@ -15,7 +15,7 @@ import { notFound, errorHandler } from './middleware/error-handler.js';
 import { globalLimiter, loginLimiter } from './middleware/rate-limit.js';
 import { paymentsRouter } from './modules/payments/payments.routes.js';
 import { returnsRouter } from './modules/returns/returns.routes.js';
-import { reportsRouter } from './modules/reports/reports.routes.js';
+import { reportsRouter } from './modules/reports/reports.route.js';
 
 export function createApp() {
   const app = express();
