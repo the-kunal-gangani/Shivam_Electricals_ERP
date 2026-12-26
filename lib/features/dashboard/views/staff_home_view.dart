@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shivam_electricals/app/routes/app_routes.dart';
-import 'package:shivam_electricals/core/utils/app_toast.dart';
 import 'package:shivam_electricals/features/dashboard/controllers/dashboard_controller.dart';
-import 'package:shivam_electricals/features/dealers/data/models/dealer.dart';
-import 'package:shivam_electricals/features/products/data/models/product_pick.dart';
 
 class StaffHomeView extends GetView<DashboardController> {
   const StaffHomeView({super.key});
@@ -23,29 +20,17 @@ class StaffHomeView extends GetView<DashboardController> {
       ),
       body: Center(
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text('Welcome, ${controller.user?.name ?? ''}'),
-            FilledButton(
-              onPressed: () async {
-                final pick = await Get.toNamed<ProductPick>(
-                  AppRoutes.productPicker,
-                );
-                if (pick != null) {
-                  AppToast.success(
-                    '${pick.product.name} / ${pick.variant.label}',
-                  );
-                }
-              },
-              child: const Text('Test item picker'),
-            ),
-            FilledButton(
-              onPressed: () async {
-                final dealer = await Get.toNamed<Dealer>(
-                  AppRoutes.dealerPicker,
-                );
-                if (dealer != null) AppToast.success(dealer.name);
-              },
-              child: const Text('Test dealer picker'),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: 220,
+              child: FilledButton.icon(
+                onPressed: () => Get.toNamed<void>(AppRoutes.newBill),
+                icon: const Icon(Icons.receipt_long),
+                label: const Text('New bill'),
+              ),
             ),
           ],
         ),

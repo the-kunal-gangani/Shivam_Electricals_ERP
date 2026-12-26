@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shivam_electricals/app/routes/app_routes.dart';
 import 'package:shivam_electricals/features/dashboard/controllers/dashboard_controller.dart';
 
 class AdminHomeView extends GetView<DashboardController> {
@@ -17,7 +18,23 @@ class AdminHomeView extends GetView<DashboardController> {
           ),
         ],
       ),
-      body: Center(child: Text('Welcome, ${controller.user?.name ?? ''}')),
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Welcome, ${controller.user?.name ?? ''}'),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: 220,
+              child: FilledButton.icon(
+                onPressed: () => Get.toNamed<void>(AppRoutes.newBill),
+                icon: const Icon(Icons.receipt_long),
+                label: const Text('New bill'),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:shivam_electricals/core/session/auth_user.dart';
 import 'package:shivam_electricals/core/session/session_service.dart';
 import 'package:shivam_electricals/core/storage/secure_storage_service.dart';
 import 'package:shivam_electricals/features/auth/data/auth_repository.dart';
+import 'package:shivam_electricals/features/billing/data/bill_repository.dart';
 import 'package:shivam_electricals/features/dealers/data/dealer_repository.dart';
 import 'package:shivam_electricals/features/products/data/product_repository.dart';
 
@@ -18,6 +19,7 @@ class Bootstrap {
     Get.put(AuthRepository(api), permanent: true);
     Get.put(ProductRepository(api), permanent: true);
     Get.put(DealerRepository(api), permanent: true);
+    Get.put(BillRepository(api), permanent: true);
 
     // Keep route handling centralized when a session expires or is cleared.
     ever<AuthUser?>(session.user, (user) {

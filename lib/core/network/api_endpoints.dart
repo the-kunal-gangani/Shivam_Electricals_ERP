@@ -6,4 +6,5 @@ class ApiEndpoints {
   static const String products = '/products';
   static const String dealers = '/dealers';
   static const String dealerTypes = '/dealers/types';
+  static const String bills = '/bills';
 }

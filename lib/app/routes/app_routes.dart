@@ -7,6 +7,9 @@ class AppRoutes {
   static const String staffHome = '/staff';
   static const String productPicker = '/pick/product';
   static const String dealerPicker = '/pick/dealer';
+  static const String newBill = '/bills/new';
+  static const String billDetail = '/bills/:id';
+  static String billDetailFor(String id) => '/bills/$id';
 
   static String homeFor(UserRole? role) {
     return switch (role) {

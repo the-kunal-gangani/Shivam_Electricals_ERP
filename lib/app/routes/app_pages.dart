@@ -5,6 +5,10 @@ import 'package:shivam_electricals/app/routes/app_routes.dart';
 import 'package:shivam_electricals/core/session/user_role.dart';
 import 'package:shivam_electricals/features/auth/bindings/auth_binding.dart';
 import 'package:shivam_electricals/features/auth/views/login_view.dart';
+import 'package:shivam_electricals/features/billing/bindings/bill_detail_binding.dart';
+import 'package:shivam_electricals/features/billing/bindings/billing_binding.dart';
+import 'package:shivam_electricals/features/billing/views/bill_detail_view.dart';
+import 'package:shivam_electricals/features/billing/views/billing_view.dart';
 import 'package:shivam_electricals/features/dashboard/bindings/dashboard_binding.dart';
 import 'package:shivam_electricals/features/dashboard/views/admin_home_view.dart';
 import 'package:shivam_electricals/features/dashboard/views/staff_home_view.dart';
@@ -49,6 +53,18 @@ class AppPages {
       name: AppRoutes.dealerPicker,
       page: () => const DealerPickerView(),
       binding: DealerPickerBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.newBill,
+      page: () => const BillingView(),
+      binding: BillingBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.billDetail,
+      page: () => const BillDetailView(),
+      binding: BillDetailBinding(),
       middlewares: [AuthMiddleware()],
     ),
   ];
