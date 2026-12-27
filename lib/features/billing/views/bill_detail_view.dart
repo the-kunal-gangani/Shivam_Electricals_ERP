@@ -3,18 +3,79 @@ import 'package:get/get.dart';
 import 'package:shivam_electricals/core/theme/app_colors.dart';
 import 'package:shivam_electricals/core/utils/date_format.dart';
 import 'package:shivam_electricals/core/utils/money.dart';
+import 'package:shivam_electricals/core/widgets/reason_dialog.dart';
 import 'package:shivam_electricals/core/widgets/state_view.dart';
 import 'package:shivam_electricals/features/billing/controllers/bill_detail_controller.dart';
 import 'package:shivam_electricals/features/billing/data/models/bill.dart';
+import 'package:shivam_electricals/features/billing/views/finalize_sheet.dart';
 
 class BillDetailView extends GetView<BillDetailController> {
   const BillDetailView({super.key});
+
+  Future<void> _cancel(BuildContext context) async {
+    final reason = await showReasonDialog(
+      context: context,
+      title: 'Cancel this bill?',
+      label: 'Reason for cancelling',
+      confirm: 'Cancel bill',
+    );
+    if (reason != null) await controller.cancelBill(reason);
+  }
+
+  Future<void> _delete() async {
+    final confirmed = await Get.dialog<bool>(
+      AlertDialog(
+        title: const Text('Delete this draft?'),
+        content: const Text('This cannot be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back<bool>(result: false),
+            child: const Text('Keep'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(96, 44)),
+            onPressed: () => Get.back<bool>(result: true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) await controller.deleteDraft();
+  }
+
+  void _finalize(Bill bill) {
+    controller.fieldErrors.clear();
+    Get.bottomSheet<void>(
+      FinalizeSheet(controller: controller, bill: bill),
+      isScrollControlled: true,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: Obx(() => Text(controller.detail.value?.bill.number ?? 'Bill')),
+        actions: [
+          Obx(
+            () => controller.canShare
+                ? Row(
+                    children: [
+                      IconButton(
+                        onPressed: controller.sharePdf,
+                        icon: const Icon(Icons.share),
+                        tooltip: 'Share PDF',
+                      ),
+                      IconButton(
+                        onPressed: controller.printPdf,
+                        icon: const Icon(Icons.print),
+                        tooltip: 'Print',
+                      ),
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
       ),
       body: StateView(
         controller: controller,
@@ -25,6 +86,60 @@ class BillDetailView extends GetView<BillDetailController> {
           return _Content(detail: detail, controller: controller);
         },
       ),
+      bottomNavigationBar: Obx(() {
+        final bill = controller.detail.value?.bill;
+        if (bill == null) return const SizedBox.shrink();
+        final hasActions =
+            controller.canFinalize ||
+            controller.canCancel ||
+            controller.canDelete;
+        if (!hasActions) return const SizedBox.shrink();
+        return Material(
+          elevation: 8,
+          color: Theme.of(context).colorScheme.surface,
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              child: Row(
+                children: [
+                  if (controller.canDelete)
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: controller.busy.value ? null : _delete,
+                        child: const Text('Delete draft'),
+                      ),
+                    ),
+                  if (controller.canDelete &&
+                      (controller.canFinalize || controller.canCancel))
+                    const SizedBox(width: 12),
+                  if (controller.canFinalize)
+                    Expanded(
+                      flex: 2,
+                      child: FilledButton(
+                        onPressed: controller.busy.value
+                            ? null
+                            : () => _finalize(bill),
+                        child: const Text('Set rates & finalise'),
+                      ),
+                    ),
+                  if (controller.canCancel)
+                    Expanded(
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.error,
+                        ),
+                        onPressed: controller.busy.value
+                            ? null
+                            : () => _cancel(context),
+                        child: const Text('Cancel bill'),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }),
     );
   }
 }
@@ -156,6 +271,7 @@ class _Content extends StatelessWidget {
               style: theme.textTheme.bodyMedium,
             ),
           ),
+        const SizedBox(height: 90),
       ],
     );
   }

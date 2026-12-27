@@ -10,6 +10,7 @@ class AppRoutes {
   static const String newBill = '/bills/new';
   static const String billDetail = '/bills/:id';
   static String billDetailFor(String id) => '/bills/$id';
+  static const String bills = '/bills';
 
   static String homeFor(UserRole? role) {
     return switch (role) {

@@ -211,3 +211,45 @@ class CreateBillResult {
     );
   }
 }
+
+class BillSummary {
+  const BillSummary({
+    required this.id,
+    required this.number,
+    required this.status,
+    required this.billType,
+    required this.dealerName,
+    required this.itemCount,
+    required this.createdBy,
+    this.total,
+    this.createdAt,
+    this.finalizedAt,
+  });
+
+  final String id;
+  final String number;
+  final String status;
+  final String billType;
+  final String dealerName;
+  final int itemCount;
+  final double? total;
+  final String createdBy;
+  final DateTime? createdAt;
+  final DateTime? finalizedAt;
+
+  factory BillSummary.fromJson(Map<String, dynamic> json) {
+    DateTime? date(String key) => DateTime.tryParse(json[key] as String? ?? '');
+    return BillSummary(
+      id: json['id'] as String,
+      number: json['number'] as String? ?? '-',
+      status: json['status'] as String,
+      billType: json['billType'] as String,
+      dealerName: json['dealerName'] as String? ?? '',
+      itemCount: (json['itemCount'] as num?)?.toInt() ?? 0,
+      total: (json['total'] as num?)?.toDouble(),
+      createdBy: json['createdBy'] as String,
+      createdAt: date('createdAt'),
+      finalizedAt: date('finalizedAt'),
+    );
+  }
+}

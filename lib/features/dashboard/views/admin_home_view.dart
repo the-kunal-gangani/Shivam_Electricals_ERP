@@ -32,6 +32,15 @@ class AdminHomeView extends GetView<DashboardController> {
                 label: const Text('New bill'),
               ),
             ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: 220,
+              child: OutlinedButton.icon(
+                onPressed: () => Get.toNamed<void>(AppRoutes.bills),
+                icon: const Icon(Icons.list_alt),
+                label: const Text('Bills'),
+              ),
+            ),
           ],
         ),
       ),
