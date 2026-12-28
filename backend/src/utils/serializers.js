@@ -26,6 +26,7 @@ export function serializeManagedUser(user) {
   return {
     ...serializeUser(user),
     isActive: user.isActive,
+    approvalStatus: user.approvalStatus,
     lastLoginAt: user.lastLoginAt ?? null,
     createdAt: user.createdAt ?? null
   };

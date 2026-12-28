@@ -16,7 +16,7 @@ class SplashController extends GetxController {
   }
 
   Future<void> _start() async {
-    await Future<void>.delayed(const Duration(milliseconds: 600));
+    await Future<void>.delayed(const Duration(milliseconds: 300));
     final loggedIn = _session.isLoggedIn;
     Get.offAllNamed(AppRoutes.homeFor(loggedIn ? _session.role : null));
     if (loggedIn) _refreshProfile();

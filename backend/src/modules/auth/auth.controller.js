@@ -7,6 +7,17 @@ export const login = asyncHandler(async (req, res) => {
   return success(res, await authService.login(req.body));
 });
 
+export const registerStaff = asyncHandler(async (req, res) => {
+  return success(
+    res,
+    await authService.registerStaff(req.body, {
+      ip: req.ip,
+      userAgent: req.get('user-agent')
+    }),
+    201
+  );
+});
+
 export const refresh = asyncHandler(async (req, res) => {
   return success(res, await authService.refresh(req.body.refreshToken));
 });

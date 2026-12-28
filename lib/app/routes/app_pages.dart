@@ -4,7 +4,9 @@ import 'package:shivam_electricals/app/middleware/role_middleware.dart';
 import 'package:shivam_electricals/app/routes/app_routes.dart';
 import 'package:shivam_electricals/core/session/user_role.dart';
 import 'package:shivam_electricals/features/auth/bindings/auth_binding.dart';
+import 'package:shivam_electricals/features/auth/bindings/staff_registration_binding.dart';
 import 'package:shivam_electricals/features/auth/views/login_view.dart';
+import 'package:shivam_electricals/features/auth/views/staff_registration_view.dart';
 import 'package:shivam_electricals/features/billing/bindings/bill_detail_binding.dart';
 import 'package:shivam_electricals/features/billing/bindings/bill_list_binding.dart';
 import 'package:shivam_electricals/features/billing/bindings/billing_binding.dart';
@@ -20,6 +22,8 @@ import 'package:shivam_electricals/features/products/bindings/product_picker_bin
 import 'package:shivam_electricals/features/products/views/product_picker_view.dart';
 import 'package:shivam_electricals/features/splash/bindings/splash_binding.dart';
 import 'package:shivam_electricals/features/splash/views/splash_view.dart';
+import 'package:shivam_electricals/features/staff/bindings/staff_approval_binding.dart';
+import 'package:shivam_electricals/features/staff/views/staff_approval_view.dart';
 
 class AppPages {
   static final List<GetPage<dynamic>> pages = [
@@ -34,9 +38,20 @@ class AppPages {
       binding: AuthBinding(),
     ),
     GetPage<dynamic>(
+      name: AppRoutes.staffRegister,
+      page: () => const StaffRegistrationView(),
+      binding: StaffRegistrationBinding(),
+    ),
+    GetPage<dynamic>(
       name: AppRoutes.adminHome,
       page: () => const AdminHomeView(),
       binding: DashboardBinding(),
+      middlewares: [AuthMiddleware(), RoleMiddleware(UserRole.admin)],
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.staffApprovals,
+      page: () => const StaffApprovalView(),
+      binding: StaffApprovalBinding(),
       middlewares: [AuthMiddleware(), RoleMiddleware(UserRole.admin)],
     ),
     GetPage<dynamic>(

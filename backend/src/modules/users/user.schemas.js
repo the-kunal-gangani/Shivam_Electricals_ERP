@@ -22,9 +22,14 @@ export const updateStaffSchema = z.object({
   isActive: z.boolean().optional()
 }).refine((value) => Object.keys(value).length > 0, { message: 'Nothing to update.' });
 
+export const approveStaffSchema = z.object({
+  storeId: z.string().regex(/^[a-f\d]{24}$/i, 'Invalid store id.')
+});
+
 export const resetPasswordSchema = z.object({ password: z.string().min(8).max(128) });
 export const listStaffQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
-  search: z.string().trim().max(60).optional()
+  search: z.string().trim().max(60).optional(),
+  status: z.enum(['all', 'pending']).default('all')
 });

@@ -3,7 +3,8 @@ import { User } from '../../models/user.js';
 import { RefreshToken } from '../../models/refresh-token.js';
 import { writeAuditLog } from '../../middleware/audit.js';
 import { env } from '../../config/env.js';
-import { parseIdentifier } from '../../utils/identifier.js';
+import { defaultStaffPermissions, Roles } from '../../common/permissions.js';
+import { normalizePhone, parseIdentifier } from '../../utils/identifier.js';
 import {
   createAccessToken,
   createRefreshToken,
@@ -18,6 +19,48 @@ async function findUser(identifier) {
   if (!parsed) return null;
   return User.findOne(parsed.kind === 'email' ? { email: parsed.value } : { phone: parsed.value })
     .select('+passwordHash');
+}
+
+export async function registerStaff(input, meta) {
+  const phone = input.phone ? normalizePhone(input.phone) : undefined;
+  if (input.phone && !phone) {
+    const error = new Error('Enter a valid 10-digit mobile number.');
+    error.statusCode = 422;
+    throw error;
+  }
+
+  let user;
+  try {
+    user = await User.create({
+      name: input.name,
+      email: input.email,
+      phone,
+      passwordHash: await bcrypt.hash(input.password, env.BCRYPT_ROUNDS),
+      role: Roles.STAFF,
+      permissions: defaultStaffPermissions,
+      storeIds: [],
+      isActive: false,
+      approvalStatus: 'pending'
+    });
+  } catch (error) {
+    if (error?.code === 11000) {
+      const conflict = new Error('An account already uses this email or phone.');
+      conflict.statusCode = 409;
+      throw conflict;
+    }
+    throw error;
+  }
+
+  await writeAuditLog({
+    action: 'auth.staff_registration_requested',
+    entity: 'user',
+    entityId: String(user._id),
+    ip: meta.ip,
+    userAgent: meta.userAgent,
+    after: { name: user.name, email: user.email, phone: user.phone }
+  });
+
+  return { status: 'pending_approval' };
 }
 
 async function persistRefreshToken(userId, token) {
@@ -52,7 +95,11 @@ export async function login({ identifier, password }) {
     throw error;
   }
   if (!user.isActive) {
-    const error = new Error('This account has been disabled. Please contact the owner.');
+    const error = new Error(
+      user.approvalStatus === 'pending'
+        ? 'Your registration is awaiting admin approval.'
+        : 'This account has been disabled. Please contact the owner.'
+    );
     error.statusCode = 403;
     throw error;
   }

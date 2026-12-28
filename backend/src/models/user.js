@@ -9,6 +9,7 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ['admin', 'staff'], required: true, index: true },
     permissions: { type: [String], default: [] },
     storeIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Store' }],
+    approvalStatus: { type: String, enum: ['pending', 'approved'], default: 'approved', index: true },
     isActive: { type: Boolean, default: true },
     lastLoginAt: { type: Date }
   },

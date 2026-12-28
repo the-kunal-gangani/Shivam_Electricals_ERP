@@ -6,11 +6,8 @@ import 'package:shivam_electricals/features/splash/controllers/splash_controller
 class SplashBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<SplashController>(
-      () => SplashController(
-        Get.find<SessionService>(),
-        Get.find<AuthRepository>(),
-      ),
+    Get.put<SplashController>(
+      SplashController(Get.find<SessionService>(), Get.find<AuthRepository>()),
     );
   }
 }

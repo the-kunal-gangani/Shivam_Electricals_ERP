@@ -23,6 +23,24 @@ test('admin routes require authentication', async () => {
   assert.equal(response.body.success, false);
 });
 
+test('staff registration requires a name, contact, and valid password', async () => {
+  const response = await request(app)
+    .post('/api/v1/auth/register')
+    .send({ name: 'New Staff', password: 'short' });
+
+  assert.equal(response.status, 422);
+  assert.equal(response.body.success, false);
+});
+
+test('staff approval requires authentication', async () => {
+  const response = await request(app)
+    .post('/api/v1/users/staff/507f1f77bcf86cd799439011/approve')
+    .send({ storeId: '507f1f77bcf86cd799439012' });
+
+  assert.equal(response.status, 401);
+  assert.equal(response.body.success, false);
+});
+
 test('product routes require authentication', async () => {
   const response = await request(app).post('/api/v1/products');
 

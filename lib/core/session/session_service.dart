@@ -31,10 +31,16 @@ class SessionService extends GetxService {
   }
 
   Future<void> restore() async {
-    final access = await _storage.read(StorageKeys.accessToken);
-    final refresh = await _storage.read(StorageKeys.refreshToken);
-    final rawUser = await _storage.read(StorageKeys.user);
-    final storeId = await _storage.read(StorageKeys.activeStoreId);
+    final values = await Future.wait<String?>([
+      _storage.read(StorageKeys.accessToken),
+      _storage.read(StorageKeys.refreshToken),
+      _storage.read(StorageKeys.user),
+      _storage.read(StorageKeys.activeStoreId),
+    ]);
+    final access = values[0];
+    final refresh = values[1];
+    final rawUser = values[2];
+    final storeId = values[3];
 
     if (access == null || refresh == null || rawUser == null) return;
 

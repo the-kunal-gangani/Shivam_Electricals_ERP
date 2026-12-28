@@ -23,3 +23,9 @@ export const loginLimiter = limiter(
   'Too many failed attempts. Please try again in a few minutes.',
   true
 );
+
+export const registrationLimiter = limiter(
+  15 * 60 * 1000,
+  5,
+  'Too many registration requests. Please try again later.'
+);

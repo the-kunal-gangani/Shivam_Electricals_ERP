@@ -20,6 +20,27 @@ class AuthRepository {
     );
   }
 
+  Future<void> registerStaff({
+    required String name,
+    required String identifier,
+    required String password,
+  }) {
+    final trimmedIdentifier = identifier.trim();
+    return _api.post<void>(
+      ApiEndpoints.registerStaff,
+      auth: false,
+      body: {
+        'name': name.trim(),
+        if (trimmedIdentifier.contains('@'))
+          'email': trimmedIdentifier.toLowerCase()
+        else
+          'phone': trimmedIdentifier,
+        'password': password,
+      },
+      parse: (_) {},
+    );
+  }
+
   Future<AuthUser> me() {
     return _api.get<AuthUser>(
       ApiEndpoints.me,
