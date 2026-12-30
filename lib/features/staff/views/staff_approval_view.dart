@@ -86,6 +86,26 @@ class _RequestCard extends StatelessWidget {
   final StaffRequest request;
   final StaffApprovalController controller;
 
+  Future<void> _reject() async {
+    final confirmed = await Get.dialog<bool>(
+      AlertDialog(
+        title: const Text('Reject this request?'),
+        content: const Text('The person can register again.'),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back<bool>(result: false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Get.back<bool>(result: true),
+            child: const Text('Reject'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) await controller.reject(request);
+  }
+
   @override
   Widget build(BuildContext context) {
     final contact = request.email ?? request.phone ?? 'No contact provided';
@@ -121,12 +141,25 @@ class _RequestCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Obx(
-              () => FilledButton.icon(
-                onPressed: controller.busy.value
-                    ? null
-                    : () => controller.approve(request),
-                icon: const Icon(Icons.check_circle_outline),
-                label: const Text('Approve account'),
+              () => Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: controller.busy.value ? null : _reject,
+                      child: const Text('Reject'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: controller.busy.value
+                          ? null
+                          : () => controller.approve(request),
+                      icon: const Icon(Icons.check_circle_outline),
+                      label: const Text('Approve'),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

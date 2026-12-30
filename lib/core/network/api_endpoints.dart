@@ -6,6 +6,7 @@ class ApiEndpoints {
   static const String me = '/auth/me';
   static const String stores = '/stores';
   static const String staff = '/users/staff';
+  static String rejectStaff(String staffId) => '$staff/$staffId/reject';
   static const String products = '/products';
   static const String dealers = '/dealers';
   static const String dealerTypes = '/dealers/types';

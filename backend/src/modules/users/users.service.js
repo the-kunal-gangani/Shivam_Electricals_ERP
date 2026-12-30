@@ -86,6 +86,30 @@ export async function approveStaff(actor, id, storeId) {
   return serializeManagedUser(user);
 }
 
+export async function rejectStaff(actor, id) {
+  const user = await findStaff(id);
+  if (user.approvalStatus !== 'pending') {
+    const error = new Error('Only a pending request can be rejected.');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  const result = await User.deleteOne({ _id: user._id, approvalStatus: 'pending' });
+  if (result.deletedCount === 0) {
+    const error = new Error('Only a pending request can be rejected.');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  await writeAuditLog({
+    ...actorMeta(actor),
+    action: 'user.reject',
+    entity: 'user',
+    entityId: String(user._id),
+    before: { name: user.name, email: user.email, phone: user.phone }
+  });
+}
+
 async function findStaff(id) {
   const user = await User.findOne({ _id: id, role: Roles.STAFF });
   if (!user) {

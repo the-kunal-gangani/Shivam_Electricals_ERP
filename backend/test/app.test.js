@@ -41,6 +41,20 @@ test('staff approval requires authentication', async () => {
   assert.equal(response.body.success, false);
 });
 
+test('staff rejection requires authentication', async () => {
+  const response = await request(app)
+    .post('/api/v1/users/staff/507f1f77bcf86cd799439011/reject');
+
+  assert.equal(response.status, 401);
+  assert.equal(response.body.success, false);
+});
+
+test('login requires a non-empty body', async () => {
+  const response = await request(app).post('/api/v1/auth/login').send({});
+
+  assert.equal(response.status, 422);
+});
+
 test('product routes require authentication', async () => {
   const response = await request(app).post('/api/v1/products');
 

@@ -20,6 +20,10 @@ export const approveStaff = asyncHandler(async (req, res) => {
     await service.approveStaff(actorOf(req), req.params.id, req.body.storeId)
   );
 });
+export const rejectStaff = asyncHandler(async (req, res) => {
+  await service.rejectStaff(actorOf(req), req.params.id);
+  return success(res, null);
+});
 export const updateStaff = asyncHandler(async (req, res) => success(res, await service.updateStaff(actorOf(req), req.params.id, req.body)));
 export const resetStaffPassword = asyncHandler(async (req, res) => {
   await service.resetStaffPassword(actorOf(req), req.params.id, req.body.password);

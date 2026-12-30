@@ -52,4 +52,17 @@ class StaffApprovalController extends BaseController {
 
     if (approved == true) await loadRequests();
   }
+
+  Future<void> reject(StaffRequest request) async {
+    final rejected = await perform<bool>(() async {
+      await _repository.reject(request.id);
+      return true;
+    }, successMessage: 'Request rejected');
+
+    if (rejected == true) {
+      pendingRequests.removeWhere((item) => item.id == request.id);
+      selectedStoreIds.remove(request.id);
+      if (pendingRequests.isEmpty) status.value = ViewStatus.empty;
+    }
+  }
 }

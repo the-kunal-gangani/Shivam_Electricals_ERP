@@ -40,4 +40,8 @@ class StaffManagementRepository {
       parse: (_) {},
     );
   }
+
+  Future<void> reject(String id) {
+    return _api.post<void>(ApiEndpoints.rejectStaff(id), parse: (_) {});
+  }
 }

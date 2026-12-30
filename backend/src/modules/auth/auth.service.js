@@ -13,6 +13,7 @@ import {
 import { serializeUser } from '../../utils/serializers.js';
 
 const REFRESH_REUSE_GRACE_MS = 30 * 1000;
+const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', env.BCRYPT_ROUNDS);
 
 async function findUser(identifier) {
   const parsed = parseIdentifier(identifier);
@@ -87,8 +88,7 @@ export async function revokeAllForUser(userId) {
 
 export async function login({ identifier, password }) {
   const user = await findUser(identifier);
-  const dummyHash = '$2b$12$C6UzMDM.H6dfI/f/IKcEe.9bJ4qJ6Y6Yw7g9kP8o3dW9eB2V4M6e';
-  const passwordOk = await bcrypt.compare(password, user?.passwordHash ?? dummyHash);
+  const passwordOk = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !passwordOk) {
     const error = new Error('Invalid credentials.');
     error.statusCode = 401;
@@ -124,27 +124,27 @@ export async function login({ identifier, password }) {
 
 export async function refresh(refreshToken) {
   const now = new Date();
-  const stored = await RefreshToken.findOne({
-    tokenHash: hashToken(refreshToken),
-    expiresAt: { $gt: now }
-  });
+  const tokenHash = hashToken(refreshToken);
+  let stored = await RefreshToken.findOneAndUpdate(
+    { tokenHash, revokedAt: null, expiresAt: { $gt: now } },
+    { $set: { revokedAt: now } }
+  );
   if (!stored) {
-    const error = new Error('Invalid refresh token.');
-    error.statusCode = 401;
-    throw error;
-  }
+    stored = await RefreshToken.findOne({ tokenHash });
+    if (!stored || stored.expiresAt <= now) {
+      const error = new Error('Invalid refresh token.');
+      error.statusCode = 401;
+      throw error;
+    }
 
-  if (stored.revokedAt) {
-    const withinGrace = now.getTime() - stored.revokedAt.getTime() <= REFRESH_REUSE_GRACE_MS;
+    const withinGrace = stored.revokedAt &&
+      now.getTime() - stored.revokedAt.getTime() <= REFRESH_REUSE_GRACE_MS;
     if (!withinGrace) {
       await revokeAllForUser(stored.userId);
       const error = new Error('Invalid refresh token.');
       error.statusCode = 401;
       throw error;
     }
-  } else {
-    stored.revokedAt = now;
-    await stored.save();
   }
 
   const user = await User.findOne({ _id: stored.userId, isActive: true });
