@@ -26,6 +26,7 @@ class BillDetailController extends BaseController {
   Bill? get bill => detail.value?.bill;
   bool get canCancel => isOwner && (bill?.isFinal ?? false);
   bool get canFinalize => isOwner && (bill?.isDraft ?? false);
+  bool get canReturn => isOwner && (bill?.isFinal ?? false);
   bool get canShare {
     final current = bill;
     return current != null && !current.isDraft && current.total != null;

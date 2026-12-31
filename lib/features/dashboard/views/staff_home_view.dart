@@ -1,95 +1,122 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shivam_electricals/app/routes/app_routes.dart';
-import 'package:shivam_electricals/core/config/env.dart';
-import 'package:shivam_electricals/core/session/permission.dart';
-import 'package:shivam_electricals/core/session/session_service.dart';
-import 'package:shivam_electricals/core/widgets/app_ui.dart';
-import 'package:shivam_electricals/features/dashboard/controllers/dashboard_controller.dart';
+import 'package:shivam_electricals/core/utils/money.dart';
+import 'package:shivam_electricals/core/widgets/state_view.dart';
+import 'package:shivam_electricals/features/dashboard/controllers/staff_dashboard_controller.dart';
+import 'package:shivam_electricals/features/dashboard/widgets/kpi_card.dart';
 
-class StaffHomeView extends GetView<DashboardController> {
+class StaffHomeView extends GetView<StaffDashboardController> {
   const StaffHomeView({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Staff Dashboard'),
+        title: const Text('Home'),
         actions: [
+          IconButton(
+            onPressed: controller.reload,
+            icon: const Icon(Icons.refresh),
+            tooltip: 'Refresh',
+          ),
           IconButton(
             onPressed: controller.logout,
             icon: const Icon(Icons.logout),
+            tooltip: 'Sign out',
           ),
         ],
       ),
-      body: AppBackground(
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+      floatingActionButton: controller.canBill
+          ? FloatingActionButton.extended(
+              onPressed: () => Get.toNamed<void>(AppRoutes.newBill),
+              icon: const Icon(Icons.receipt_long),
+              label: const Text('New bill'),
+            )
+          : null,
+      body: StateView(
+        controller: controller,
+        onRetry: controller.reload,
+        builder: () {
+          final summary = controller.summary.value;
+          if (summary == null) return const SizedBox.shrink();
+          return RefreshIndicator(
+            onRefresh: controller.reload,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(12),
+              children: [
+                Text(
+                  'Hello, ${controller.userName}',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 12),
+                KpiRow(
+                  left: KpiCard(
+                    title: 'My sales today',
+                    value: formatRupees(summary.todayTotal),
+                    subtitle: '${summary.todayBills} bill(s)',
+                  ),
+                  right: KpiCard(
+                    title: 'My sales this month',
+                    value: formatRupees(summary.monthTotal),
+                    subtitle: '${summary.monthBills} bill(s)',
+                  ),
+                ),
+                KpiRow(
+                  left: KpiCard(
+                    title: 'Drafts waiting',
+                    value: '${summary.draftsPending}',
+                    subtitle: 'for the owner to price',
+                    onTap: () =>
+                        Get.toNamed<void>(AppRoutes.bills, arguments: 'draft'),
+                  ),
+                  right: KpiCard(
+                    title: 'Low stock items',
+                    value: '${summary.lowStockItems}',
+                    subtitle: controller.canSeeStock ? 'tap to see' : null,
+                    onTap: controller.canSeeStock
+                        ? () => Get.toNamed<void>(AppRoutes.lowStock)
+                        : null,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    AppGlassCard(
-                      padding: const EdgeInsets.all(22),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(Icons.bolt_rounded, size: 28),
-                          const SizedBox(height: 12),
-                          Text(
-                            Env.appName.toUpperCase(),
-                            style: Theme.of(context).textTheme.labelMedium
-                                ?.copyWith(
-                                  color: const Color(0xFF8CA5C3),
-                                  letterSpacing: 2,
-                                ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Welcome, ${controller.user?.name ?? 'Staff'}',
-                            style: Theme.of(context).textTheme.headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w800),
-                          ),
-                        ],
+                    FilledButton.tonalIcon(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 44),
                       ),
+                      onPressed: () => Get.toNamed<void>(AppRoutes.bills),
+                      icon: const Icon(Icons.list_alt),
+                      label: const Text('My bills'),
                     ),
-                    const SizedBox(height: 16),
-                    DashboardAction(
-                      icon: Icons.receipt_long,
-                      title: 'New bill',
-                      subtitle: 'Create a bill for a dealer',
-                      onTap: () => Get.toNamed<void>(AppRoutes.newBill),
+                    FilledButton.tonalIcon(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                      ),
+                      onPressed: () => Get.toNamed<void>(AppRoutes.dealers),
+                      icon: const Icon(Icons.storefront_outlined),
+                      label: const Text('Dealers'),
                     ),
-                    DashboardAction(
-                      icon: Icons.list_alt,
-                      title: 'Bills',
-                      subtitle: 'View and manage bills',
-                      onTap: () => Get.toNamed<void>(AppRoutes.bills),
-                    ),
-                    DashboardAction(
-                      icon: Icons.storefront_outlined,
-                      title: 'Dealers',
-                      subtitle: 'Search dealer accounts',
-                      onTap: () => Get.toNamed<void>(AppRoutes.dealers),
-                    ),
-                    if (Get.find<SessionService>().can(
-                      Permission.recordPayments,
-                    ))
-                      DashboardAction(
-                        icon: Icons.payments_outlined,
-                        title: 'Payments',
-                        subtitle: 'Record and review payments',
-                        onTap: () => Get.toNamed<void>(AppRoutes.payments),
+                    if (controller.canPay)
+                      FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 44),
+                        ),
+                        onPressed: () => Get.toNamed<void>(AppRoutes.payments),
+                        icon: const Icon(Icons.payments_outlined),
+                        label: const Text('Payments'),
                       ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 90),
+              ],
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

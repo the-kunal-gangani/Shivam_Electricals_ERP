@@ -20,3 +20,17 @@ String _groupIndian(String digits) {
   if (rest.isNotEmpty) groups.insert(0, rest);
   return '${groups.join(',')},$lastThree';
 }
+
+String compactRupees(num value) {
+  final absolute = value.abs();
+  final sign = value < 0 ? '-' : '';
+  String trim(double number) {
+    final text = number.toStringAsFixed(1);
+    return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
+  }
+
+  if (absolute >= 10000000) return '$sign₹${trim(absolute / 10000000)}Cr';
+  if (absolute >= 100000) return '$sign₹${trim(absolute / 100000)}L';
+  if (absolute >= 1000) return '$sign₹${trim(absolute / 1000)}k';
+  return '$sign₹${absolute.round()}';
+}

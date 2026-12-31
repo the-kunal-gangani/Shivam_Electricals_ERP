@@ -9,6 +9,8 @@ import 'package:shivam_electricals/features/billing/data/bill_repository.dart';
 import 'package:shivam_electricals/features/dealers/data/dealer_repository.dart';
 import 'package:shivam_electricals/features/payments/data/payment_repository.dart';
 import 'package:shivam_electricals/features/products/data/product_repository.dart';
+import 'package:shivam_electricals/features/reports/data/report_repository.dart';
+import 'package:shivam_electricals/features/returns/data/return_repository.dart';
 
 class Bootstrap {
   static Future<void> init() async {
@@ -22,6 +24,8 @@ class Bootstrap {
     Get.put(DealerRepository(api), permanent: true);
     Get.put(BillRepository(api), permanent: true);
     Get.put(PaymentRepository(api), permanent: true);
+    Get.put(ReportRepository(api), permanent: true);
+    Get.put(ReturnRepository(api), permanent: true);
 
     // Keep route handling centralized when a session expires or is cleared.
     ever<AuthUser?>(session.user, (user) {

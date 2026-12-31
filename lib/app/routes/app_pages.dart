@@ -33,6 +33,11 @@ import 'package:shivam_electricals/features/payments/bindings/record_payment_bin
 import 'package:shivam_electricals/features/payments/views/payment_detail_view.dart';
 import 'package:shivam_electricals/features/payments/views/payment_list_view.dart';
 import 'package:shivam_electricals/features/payments/views/record_payment_view.dart';
+import 'package:shivam_electricals/features/reports/bindings/report_binding.dart';
+import 'package:shivam_electricals/features/reports/views/low_stock_view.dart';
+import 'package:shivam_electricals/features/reports/views/outstanding_view.dart';
+import 'package:shivam_electricals/features/returns/bindings/return_form_binding.dart';
+import 'package:shivam_electricals/features/returns/views/return_form_view.dart';
 
 class AppPages {
   static final List<GetPage<dynamic>> pages = [
@@ -54,7 +59,7 @@ class AppPages {
     GetPage<dynamic>(
       name: AppRoutes.adminHome,
       page: () => const AdminHomeView(),
-      binding: DashboardBinding(),
+      binding: OwnerDashboardBinding(),
       middlewares: [AuthMiddleware(), RoleMiddleware(UserRole.admin)],
     ),
     GetPage<dynamic>(
@@ -66,7 +71,7 @@ class AppPages {
     GetPage<dynamic>(
       name: AppRoutes.staffHome,
       page: () => const StaffHomeView(),
-      binding: DashboardBinding(),
+      binding: StaffDashboardBinding(),
       middlewares: [AuthMiddleware(), RoleMiddleware(UserRole.staff)],
     ),
     GetPage<dynamic>(
@@ -128,6 +133,24 @@ class AppPages {
       page: () => const PaymentDetailView(),
       binding: PaymentDetailBinding(),
       middlewares: [AuthMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.outstanding,
+      page: () => const OutstandingView(),
+      binding: OutstandingBinding(),
+      middlewares: [AuthMiddleware(), RoleMiddleware(UserRole.admin)],
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.lowStock,
+      page: () => const LowStockView(),
+      binding: LowStockBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.returnForm,
+      page: () => const ReturnFormView(),
+      binding: ReturnFormBinding(),
+      middlewares: [AuthMiddleware(), RoleMiddleware(UserRole.admin)],
     ),
   ];
 }

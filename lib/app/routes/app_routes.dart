@@ -22,6 +22,10 @@ class AppRoutes {
   static String dealerDetailFor(String id) => '/dealers/$id';
   static String recordPaymentFor(String dealerId) => '/dealers/$dealerId/pay';
   static String paymentDetailFor(String id) => '/payments/$id';
+  static const String outstanding = '/reports/outstanding';
+  static const String lowStock = '/stock/low';
+  static const String returnForm = '/returns/new';
+  static const String staffApproval = staffApprovals;
 
   static String homeFor(UserRole? role) {
     return switch (role) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shivam_electricals/app/routes/app_routes.dart';
 import 'package:shivam_electricals/core/theme/app_colors.dart';
 import 'package:shivam_electricals/core/utils/date_format.dart';
 import 'package:shivam_electricals/core/utils/money.dart';
@@ -95,7 +96,8 @@ class BillDetailView extends GetView<BillDetailController> {
         final hasActions =
             controller.canFinalize ||
             controller.canCancel ||
-            controller.canDelete;
+            controller.canDelete ||
+            controller.canReturn;
         if (!hasActions) return const SizedBox.shrink();
         return Material(
           elevation: 8,
@@ -125,6 +127,20 @@ class BillDetailView extends GetView<BillDetailController> {
                         child: const Text('Set rates & finalise'),
                       ),
                     ),
+                  if (controller.canReturn) ...[
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: controller.busy.value
+                            ? null
+                            : () => Get.toNamed<void>(
+                                AppRoutes.returnForm,
+                                arguments: bill,
+                              ),
+                        child: const Text('Return items'),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
                   if (controller.canCancel)
                     Expanded(
                       child: OutlinedButton(

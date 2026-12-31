@@ -24,6 +24,8 @@ class BillListController extends BaseController {
   @override
   void onInit() {
     super.onInit();
+    final initial = Get.arguments;
+    if (initial is String) statusFilter.value = initial;
     debounce<String>(
       query,
       (_) => reload(),

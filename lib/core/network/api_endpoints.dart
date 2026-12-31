@@ -12,5 +12,13 @@ class ApiEndpoints {
   static const String dealerTypes = '/dealers/types';
   static const String bills = '/bills';
   static const String payments = '/payments';
-  static const String billShop = '/bills/shop'; 
+  static const String billShop = '/bills/shop';
+  static const String returns = '/returns';
+  static const String stockLow = '/stock/low';
+  static const String reportSummary = '/reports/summary';
+  static const String reportDaily = '/reports/daily-sales';
+  static const String reportTopDealers = '/reports/top-dealers';
+  static const String reportStaffSales = '/reports/staff-sales';
+  static const String reportOutstanding = '/reports/outstanding';
+  static const String reportMySummary = '/reports/my-summary';
 }
