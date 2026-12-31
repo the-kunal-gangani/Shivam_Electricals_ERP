@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shivam_electricals/app/routes/app_routes.dart';
 import 'package:shivam_electricals/core/theme/app_colors.dart';
 import 'package:shivam_electricals/core/utils/money.dart';
 import 'package:shivam_electricals/core/widgets/state_view.dart';
@@ -16,6 +17,10 @@ class DealerPickerView extends GetView<DealerPickerController> {
       isScrollControlled: true,
     );
     if (dealer != null) controller.select(dealer);
+  }
+
+  void open(Dealer dealer) {
+    Get.toNamed<void>(AppRoutes.dealerDetailFor(dealer.id));
   }
 
   @override
@@ -62,7 +67,7 @@ class DealerPickerView extends GetView<DealerPickerController> {
                     : const SizedBox.shrink(),
               );
             }
-            return _DealerTile(
+            return DealerTile(
               dealer: controller.items[index],
               onTap: controller.select,
             );
@@ -73,8 +78,8 @@ class DealerPickerView extends GetView<DealerPickerController> {
   }
 }
 
-class _DealerTile extends StatelessWidget {
-  const _DealerTile({required this.dealer, required this.onTap});
+class DealerTile extends StatelessWidget {
+  const DealerTile({super.key, required this.dealer, required this.onTap});
 
   final Dealer dealer;
   final void Function(Dealer dealer) onTap;

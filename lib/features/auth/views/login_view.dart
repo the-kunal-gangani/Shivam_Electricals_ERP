@@ -609,7 +609,7 @@ class _LoginEnergyCoreState extends State<_LoginEnergyCore>
                     ..setEntry(3, 2, 0.001)
                     ..rotateX(_rotationX)
                     ..rotateY(_rotationY + angle * 0.15)
-                    ..scale(pulse),
+                    ..scaleByDouble(pulse, pulse, pulse, 1.0),
                   child: Container(
                     width: 112,
                     height: 112,

@@ -270,7 +270,7 @@ class _InteractiveEnergyCoreState extends State<_InteractiveEnergyCore>
                     ..setEntry(3, 2, 0.001)
                     ..rotateX(_rotationX)
                     ..rotateY(_rotationY + rotation * 0.15)
-                    ..scale(pulse),
+                    ..scaleByDouble(pulse, pulse, pulse, 1.0),
                   child: Container(
                     width: 172,
                     height: 172,

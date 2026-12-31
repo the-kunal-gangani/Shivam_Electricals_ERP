@@ -24,6 +24,15 @@ import 'package:shivam_electricals/features/splash/bindings/splash_binding.dart'
 import 'package:shivam_electricals/features/splash/views/splash_view.dart';
 import 'package:shivam_electricals/features/staff/bindings/staff_approval_binding.dart';
 import 'package:shivam_electricals/features/staff/views/staff_approval_view.dart';
+import 'package:shivam_electricals/features/dealers/bindings/dealer_detail_binding.dart';
+import 'package:shivam_electricals/features/dealers/views/dealer_detail_view.dart';
+import 'package:shivam_electricals/features/dealers/views/dealer_list_view.dart';
+import 'package:shivam_electricals/features/payments/bindings/payment_detail_binding.dart';
+import 'package:shivam_electricals/features/payments/bindings/payment_list_binding.dart';
+import 'package:shivam_electricals/features/payments/bindings/record_payment_binding.dart';
+import 'package:shivam_electricals/features/payments/views/payment_detail_view.dart';
+import 'package:shivam_electricals/features/payments/views/payment_list_view.dart';
+import 'package:shivam_electricals/features/payments/views/record_payment_view.dart';
 
 class AppPages {
   static final List<GetPage<dynamic>> pages = [
@@ -88,6 +97,36 @@ class AppPages {
       name: AppRoutes.bills,
       page: () => const BillListView(),
       binding: BillListBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.dealers,
+      page: () => const DealerListView(),
+      binding: DealerPickerBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.recordPayment,
+      page: () => const RecordPaymentView(),
+      binding: RecordPaymentBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.dealerDetail,
+      page: () => const DealerDetailView(),
+      binding: DealerDetailBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.payments,
+      page: () => const PaymentListView(),
+      binding: PaymentListBinding(),
+      middlewares: [AuthMiddleware()],
+    ),
+    GetPage<dynamic>(
+      name: AppRoutes.paymentDetail,
+      page: () => const PaymentDetailView(),
+      binding: PaymentDetailBinding(),
       middlewares: [AuthMiddleware()],
     ),
   ];

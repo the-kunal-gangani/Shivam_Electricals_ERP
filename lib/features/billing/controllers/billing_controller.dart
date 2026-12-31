@@ -24,6 +24,18 @@ class BillingController extends BaseController {
 
   bool get isOwner => _session.isAdmin;
 
+  @override
+  void onInit() {
+    super.onInit();
+    final args = Get.arguments;
+    if (args is Dealer) {
+      dealer.value = args;
+      billType.value = isOwner && args.defaultRate == 'retail'
+          ? 'retail'
+          : 'wholesale';
+    }
+  }
+
   bool get ratesHidden {
     final selected = dealer.value;
     return !isOwner && selected != null && !selected.billsAtWholesale;

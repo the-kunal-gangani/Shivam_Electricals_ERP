@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shivam_electricals/app/routes/app_routes.dart';
 import 'package:shivam_electricals/core/base/base_controller.dart';
 import 'package:shivam_electricals/core/utils/app_toast.dart';
 import 'package:shivam_electricals/features/dealers/data/dealer_repository.dart';
@@ -91,6 +92,10 @@ class DealerPickerController extends BaseController {
 
   void select(Dealer dealer) {
     Get.back<Dealer>(result: dealer);
+  }
+
+  void open(Dealer dealer) {
+    Get.toNamed<void>(AppRoutes.dealerDetailFor(dealer.id));
   }
 
   @override

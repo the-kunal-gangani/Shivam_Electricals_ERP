@@ -112,7 +112,7 @@ class _FinalizeSheetState extends State<FinalizeSheet> {
                 () => ListView.separated(
                   shrinkWrap: true,
                   itemCount: widget.bill.items.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     final item = widget.bill.items[index];
                     return TextField(

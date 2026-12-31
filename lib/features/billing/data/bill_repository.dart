@@ -31,7 +31,7 @@ class BillRepository {
               'productId': line.product.id,
               'variantId': line.variant.id,
               'qty': line.qty,
-              if (sendRates && line.customRate != null) 'rate': line.customRate,
+              if (sendRates) 'rate': ?line.customRate,
             },
         ],
       },
@@ -58,8 +58,8 @@ class BillRepository {
       query: {
         'page': page,
         'limit': limit,
-        if (status != null) 'status': status,
-        if (text.isNotEmpty) 'search': text,
+        'status': ?status,
+        'search': ?(text.isNotEmpty ? text : null),
       },
       parse: (data) => Paginated.fromJson(data, BillSummary.fromJson),
     );
