@@ -13,28 +13,36 @@ to work on it safely.
 
 ## Product scope
 
-### Core behavior
+### Current application capabilities
 
-- Admin and Staff accounts with different dashboards and permissions.
-- Multi-store support from the beginning through `storeId` assignments.
-- Email or phone login with password authentication.
-- Secure access tokens and rotating refresh tokens.
-- Products, dealers, suppliers, stock movements, bills, payments, returns, and
-  reports delivered in later phases.
-- Server-side protection for retail price, cost price, margin, and restricted
-  operations.
-- Audit logging for security-sensitive changes.
+- Admin and Staff sign-in, staff access requests, Admin approval/rejection,
+  permissions, and separate dashboards.
+- Product browsing and selection, dealer search and account details, balances,
+  and (for Admin) full dealer statements and balance adjustments.
+- Bill creation, draft pricing/finalization, cancellation, and invoice PDF
+  sharing/printing.
+- Payment recording with role-aware limits, receipt PDFs, and Admin payment
+  voiding.
+- Admin returns against finalized bills: dealer credit, refund, or replacement,
+  with optional stock restocking.
+- Admin sales, collection, profit, outstanding, stock, top-dealer, and staff
+  sales summaries; Staff see their own sales summary.
+- Outstanding and low-stock lists with pagination.
+- A dark electric-blue visual theme shared across authentication and business
+  screens.
 
-### Planned operational capabilities
+The backend enforces authentication, permissions, store scope, validation, and
+financial/inventory rules. UI visibility is not an authorization boundary.
 
-- Wholesale and retail billing with dealer-type pricing.
-- Atomic bill creation and stock deduction.
-- Financial-year bill numbers.
-- Bill cancellation instead of deletion.
-- Offline bill queue with idempotent bill IDs.
-- GST-ready invoice PDFs and sharing through WhatsApp, email, or print.
-- Low-stock push notifications.
-- Scheduled backups, monitoring, rate limiting, and go-live hardening.
+### Not yet complete
+
+- Full product administration and rate-editing workflows, stock inward and
+  adjustment screens, and supplier/purchasing workflows.
+- Offline billing and synchronization.
+- Flutter interfaces for report exports and broader inventory/stock-ledger
+  management.
+- Production deployment, backup/restore operations, monitoring, and release
+  hardening.
 
 ## Architecture
 
@@ -69,39 +77,43 @@ test/                   Flutter tests
 
 ## Current implementation status
 
-### Completed foundation
+### Implemented
 
 - Flutter app shell using GetX and Material 3.
 - Secure token and session storage.
-- Role-aware routing for Admin and Staff.
+- Role-aware routing and permission-gated Admin and Staff workflows.
 - Dio API client with API-error normalization.
 - Access-token attachment and refresh-token retry flow.
-- Login, splash, logout, and placeholder dashboards.
-- Node.js/Express backend scaffold.
-- MongoDB models for users, stores, refresh tokens, and audit logs.
-- Login, refresh, logout, and current-user endpoints.
-- JWT authentication and Admin route protection.
-- Owner-managed staff creation, listing, updates, password reset, and
+- Splash, login, staff registration, staff approval/rejection, and logout.
+- Admin and Staff dashboards, summaries, sales charts, and report navigation.
+- Node.js/Express API with MongoDB persistence.
+- JWT authentication, rotating refresh tokens, login/registration rate
+  limiting, and protected API routes.
+- Staff creation, approval/rejection, updates, password reset, and
   permission enforcement.
 - Seed command for the first store and Admin account.
 - Product master data with colour variants, paise-based rates, search,
   pagination, role-safe price projections, and rate history.
+- Dealer management, balances, ledger, and adjustments.
+- Billing, draft finalization, cancellation, and bill PDF sharing/printing.
+- Payments, discounts and backdating for Admin, staff-scoped payment lists,
+  voids, and receipt PDF sharing/printing.
+- Returns from finalized bills, including credit, refund, replacement, and
+  stock-restock choices.
+- Admin and Staff reports, outstanding dealers, and low-stock browsing.
 - Consistent success and error response envelopes.
-- Login rate limiting, Helmet, CORS, and request validation.
+- Login and registration rate limiting, Helmet, CORS, and request validation.
 
-### Not yet completed
+### Remaining work
 
-- Atlas and Render deployment.
-- Initial Admin/Staff seed process.
-- Client-confirmed dealer price tiers, credit rules, catalogue import, and
-  opening balances.
-- Product, dealer, supplier, stock, billing, payment, return, and report
-  modules.
-- Offline synchronization and invoice PDF generation.
-- Push notifications, backups, monitoring, and web admin workflows.
+- Complete product administration and stock/purchasing screens in Flutter.
+- Offline billing and synchronization.
+- Report-export UI, push notifications, and web Admin workflows.
+- Production deployment and operational hardening, including backups,
+  monitoring, and restore testing.
 
-The implementation must not be considered production-ready until the
-deployment and hardening items are completed.
+The app and API are not production-ready until deployment and operational
+hardening are completed and verified.
 
 ## Prerequisites
 
@@ -200,37 +212,25 @@ Errors use:
 }
 ```
 
-Current Phase 1 endpoints:
+Implemented API endpoint groups:
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/api/v1/hello` | Deployment smoke test |
-| GET | `/api/v1/health` | API and MongoDB readiness |
-| POST | `/api/v1/auth/login` | Login with email/phone and password |
-| POST | `/api/v1/auth/refresh` | Rotate an access/refresh token pair |
-| POST | `/api/v1/auth/logout` | Revoke a refresh token |
-| GET | `/api/v1/auth/me` | Return the authenticated user |
-| GET | `/api/v1/stores` | List stores assigned to the user |
-| GET | `/api/v1/stores/admin-ping` | Verify Admin-only route protection |
-| POST | `/api/v1/users/staff` | Create a Staff account (Admin only) |
-| GET | `/api/v1/users/staff` | List Staff accounts (Admin only) |
-| PATCH | `/api/v1/users/staff/:id` | Update Staff access or status (Admin only) |
-| POST | `/api/v1/users/staff/:id/reset-password` | Reset Staff password (Admin only) |
-| GET | `/api/v1/products` | Search and paginate products |
-| GET | `/api/v1/products/:id` | Get a role-filtered product |
-| POST | `/api/v1/products` | Create a product (Admin only) |
-| PATCH | `/api/v1/products/:id` | Edit product details (Admin only) |
-| PATCH | `/api/v1/products/:id/variants/:variantId/rates` | Edit rates with history (Admin only) |
-| POST | `/api/v1/products/rates/bulk` | Bulk-edit rates (Admin only) |
-| GET | `/api/v1/products/:id/rate-history` | View rate history (Admin only) |
-| GET | `/api/v1/dealers` | Search and paginate dealers |
-| GET | `/api/v1/dealers/types` | List dealer types and default credit limit |
-| POST | `/api/v1/dealers` | Create a dealer |
-| GET | `/api/v1/dealers/:id` | Get a dealer |
-| PATCH | `/api/v1/dealers/:id` | Update dealer details |
-| POST | `/api/v1/dealers/:id/opening-balance` | Set opening balance (Admin only) |
-| POST | `/api/v1/dealers/:id/adjustments` | Adjust dealer balance (Admin only) |
-| GET | `/api/v1/dealers/:id/ledger` | View dealer ledger (Admin only) |
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/v1/hello`, `GET /api/v1/health` | Deployment smoke test and API/database readiness |
+| `POST /api/v1/auth/login`, `POST /api/v1/auth/register` | Sign in and request Staff access |
+| `POST /api/v1/auth/refresh`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` | Token lifecycle and current user |
+| `/api/v1/stores` | List assigned stores and Admin route check |
+| `/api/v1/users/staff` | Staff creation, listing, approval/rejection, updates, and password reset (permission restricted) |
+| `/api/v1/products` | Product search/details, create/edit, variants, rates, and rate history |
+| `/api/v1/dealers` | Dealer search/details, create/edit, opening balances, adjustments, and ledger |
+| `/api/v1/stock` | Low-stock list, stock inward, adjustments, ledger, and reorder levels |
+| `/api/v1/bills` | Shop/dealer references, bill creation/list/details, draft deletion, finalization, and cancellation |
+| `/api/v1/payments` | Record/list/details and Admin voiding |
+| `/api/v1/returns` | Admin return creation, list, and details |
+| `/api/v1/reports` | Admin summaries, daily sales, top dealers, staff sales, outstanding, and exports; Staff summary |
+
+See the route modules under `backend/src/modules/` for request parameters and
+permission requirements.
 
 Authenticated shop-scoped requests may include the `X-Store-Id` header. Staff
 are restricted to assigned active stores; Admin users may select any active
@@ -281,38 +281,27 @@ Each phase should be validated before the next phase begins. API behavior
 should be tested first, followed by Flutter screens, then an audit against the
 phase's “done when” criteria.
 
-## Delivery phases
+## Delivery status and next work
 
-1. **Foundation:** setup, authentication, roles, permissions, stores, and
-   audit logs.
-2. **Master data:** products, catalogue import, dealer types, dealers, and
-   staff assignments.
-3. **Stock and shops:** suppliers, purchase inward, stock ledger, transfers,
-   and low-stock alerts.
-4. **Billing:** pricing, atomic bills, cancellation, invoices, and offline
-   synchronization.
-5. **Payments and returns:** balances, payments, credit warnings, and returns.
-6. **Dashboards and reports:** Admin/Staff summaries and exports.
-7. **Web admin panel:** bulk upload, reports, staff, and shop management.
-8. **Hardening:** screenshot protection, backups, restore testing, load testing,
-   user acceptance, and APK distribution.
+1. **Foundation and master data:** authentication, roles, permissions, stores,
+   product data, dealers, staff, and audit support are implemented.
+2. **Billing:** bills, draft pricing, cancellation, and invoice PDFs are
+   implemented; offline synchronization remains.
+3. **Payments and returns:** workflows are implemented in the API and app.
+4. **Dashboards and reports:** Admin/Staff dashboards, outstanding and low-stock
+   lists are implemented; report-export UI remains.
+5. **Inventory workflows:** complete product administration, stock inward,
+   adjustments, and supplier/purchasing screens.
+6. **Release readiness:** deployment, offline support, backups, monitoring,
+   restore/load testing, and user acceptance.
 
-## Client decisions still required
+## Release planning
 
-These decisions affect the data model and must be confirmed before their
-modules are built:
-
-1. Dealer types and their price-tier mapping.
-2. Credit-limit and outstanding-balance rules.
-3. Number of shops and store relationships.
-4. Product catalogue file and import format.
-5. Opening stock and dealer opening balances.
-6. GST invoice requirements and tax fields.
-7. Whether staff may change rates or apply discounts.
-8. Android-only versus iPhone support.
-9. Required app languages.
-10. Whether a web Admin panel is required immediately.
-11. Email codes versus paid SMS OTP.
+Before a production rollout, confirm the target platforms and supported
+languages, any GST/tax requirements for invoices, and whether a web Admin
+panel is needed. Configure production API/database credentials and verify the
+deployment, backups, restore procedure, and monitoring before distributing a
+release build.
 
 ## Contribution guidelines
 
