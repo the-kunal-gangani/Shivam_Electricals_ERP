@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:shivam_electricals/core/theme/app_colors.dart';
 import 'package:shivam_electricals/core/utils/money.dart';
 import 'package:shivam_electricals/core/widgets/state_view.dart';
+import 'package:shivam_electricals/core/widgets/app_ui.dart';
 import 'package:shivam_electricals/features/products/controllers/product_picker_controller.dart';
 import 'package:shivam_electricals/features/products/data/models/product.dart';
 
@@ -28,30 +29,32 @@ class ProductPickerView extends GetView<ProductPickerController> {
           ),
         ),
       ),
-      body: StateView(
-        controller: controller,
-        onRetry: controller.reload,
-        emptyMessage: 'No items found.',
-        builder: () => ListView.builder(
-          controller: controller.scroll,
-          padding: const EdgeInsets.all(12),
-          itemCount: controller.items.length + 1,
-          itemBuilder: (context, index) {
-            if (index == controller.items.length) {
-              return Obx(
-                () => controller.loadingMore.value
-                    ? const Padding(
-                        padding: EdgeInsets.all(16),
-                        child: Center(child: CircularProgressIndicator()),
-                      )
-                    : const SizedBox(height: 24),
+      body: AppBackground(
+        child: StateView(
+          controller: controller,
+          onRetry: controller.reload,
+          emptyMessage: 'No items found.',
+          builder: () => ListView.builder(
+            controller: controller.scroll,
+            padding: const EdgeInsets.all(12),
+            itemCount: controller.items.length + 1,
+            itemBuilder: (context, index) {
+              if (index == controller.items.length) {
+                return Obx(
+                  () => controller.loadingMore.value
+                      ? const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      : const SizedBox(height: 24),
+                );
+              }
+              return _ProductCard(
+                product: controller.items[index],
+                controller: controller,
               );
-            }
-            return _ProductCard(
-              product: controller.items[index],
-              controller: controller,
-            );
-          },
+            },
+          ),
         ),
       ),
     );

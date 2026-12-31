@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:shivam_electricals/core/theme/app_colors.dart';
 import 'package:shivam_electricals/core/utils/money.dart';
 import 'package:shivam_electricals/core/widgets/state_view.dart';
+import 'package:shivam_electricals/core/widgets/app_ui.dart';
 import 'package:shivam_electricals/features/payments/controllers/record_payment_controller.dart';
 
 class RecordPaymentView extends GetView<RecordPaymentController> {
@@ -12,10 +13,12 @@ class RecordPaymentView extends GetView<RecordPaymentController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Record payment')),
-      body: StateView(
-        controller: controller,
-        onRetry: controller.reloadDealer,
-        builder: () => _Form(controller: controller),
+      body: AppBackground(
+        child: StateView(
+          controller: controller,
+          onRetry: controller.reloadDealer,
+          builder: () => _Form(controller: controller),
+        ),
       ),
     );
   }

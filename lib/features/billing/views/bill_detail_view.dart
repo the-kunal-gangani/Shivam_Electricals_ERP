@@ -5,6 +5,7 @@ import 'package:shivam_electricals/core/utils/date_format.dart';
 import 'package:shivam_electricals/core/utils/money.dart';
 import 'package:shivam_electricals/core/widgets/reason_dialog.dart';
 import 'package:shivam_electricals/core/widgets/state_view.dart';
+import 'package:shivam_electricals/core/widgets/app_ui.dart';
 import 'package:shivam_electricals/features/billing/controllers/bill_detail_controller.dart';
 import 'package:shivam_electricals/features/billing/data/models/bill.dart';
 import 'package:shivam_electricals/features/billing/views/finalize_sheet.dart';
@@ -77,14 +78,16 @@ class BillDetailView extends GetView<BillDetailController> {
           ),
         ],
       ),
-      body: StateView(
-        controller: controller,
-        onRetry: controller.reload,
-        builder: () {
-          final detail = controller.detail.value;
-          if (detail == null) return const SizedBox.shrink();
-          return _Content(detail: detail, controller: controller);
-        },
+      body: AppBackground(
+        child: StateView(
+          controller: controller,
+          onRetry: controller.reload,
+          builder: () {
+            final detail = controller.detail.value;
+            if (detail == null) return const SizedBox.shrink();
+            return _Content(detail: detail, controller: controller);
+          },
+        ),
       ),
       bottomNavigationBar: Obx(() {
         final bill = controller.detail.value?.bill;

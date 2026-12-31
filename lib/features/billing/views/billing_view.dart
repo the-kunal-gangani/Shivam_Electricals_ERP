@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:shivam_electricals/core/theme/app_colors.dart';
 import 'package:shivam_electricals/core/utils/money.dart';
 import 'package:shivam_electricals/core/widgets/number_input_dialog.dart';
+import 'package:shivam_electricals/core/widgets/app_ui.dart';
 import 'package:shivam_electricals/features/billing/controllers/billing_controller.dart';
 import 'package:shivam_electricals/features/billing/data/models/cart_line.dart';
 
@@ -13,34 +14,36 @@ class BillingView extends GetView<BillingController> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('New bill')),
-      body: ListView(
-        padding: const EdgeInsets.all(12),
-        children: [
-          const _DealerCard(),
-          const _Notices(),
-          if (controller.isOwner) const _TypeSelector(),
-          const _ItemsHeader(),
-          Obx(
-            () => Column(
-              children: [
-                if (controller.lines.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 32),
-                    child: Text('No items yet. Tap "Add item".'),
-                  ),
-                for (final line in controller.lines.toList())
-                  _LineCard(line: line),
-              ],
+      body: AppBackground(
+        child: ListView(
+          padding: const EdgeInsets.all(12),
+          children: [
+            const _DealerCard(),
+            const _Notices(),
+            if (controller.isOwner) const _TypeSelector(),
+            const _ItemsHeader(),
+            Obx(
+              () => Column(
+                children: [
+                  if (controller.lines.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 32),
+                      child: Text('No items yet. Tap "Add item".'),
+                    ),
+                  for (final line in controller.lines.toList())
+                    _LineCard(line: line),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: controller.note,
-            maxLength: 200,
-            decoration: const InputDecoration(labelText: 'Note (optional)'),
-          ),
-          const SizedBox(height: 90),
-        ],
+            const SizedBox(height: 8),
+            TextField(
+              controller: controller.note,
+              maxLength: 200,
+              decoration: const InputDecoration(labelText: 'Note (optional)'),
+            ),
+            const SizedBox(height: 90),
+          ],
+        ),
       ),
       bottomNavigationBar: const _BottomBar(),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shivam_electricals/core/base/base_controller.dart';
+import 'package:shivam_electricals/core/widgets/app_ui.dart';
 import 'package:shivam_electricals/features/staff/controllers/staff_approval_controller.dart';
 import 'package:shivam_electricals/features/staff/models/staff_request.dart';
 
@@ -20,62 +21,64 @@ class StaffApprovalView extends GetView<StaffApprovalController> {
           ),
         ],
       ),
-      body: Obx(() {
-        switch (controller.status.value) {
-          case ViewStatus.idle:
-          case ViewStatus.loading:
-            return const Center(child: CircularProgressIndicator());
-          case ViewStatus.error:
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      controller.errorMessage.value ??
-                          'Could not load staff requests.',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: controller.loadRequests,
-                      child: const Text('Retry'),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          case ViewStatus.empty:
-            return const Center(child: Text('No pending staff requests.'));
-          case ViewStatus.success:
-            if (controller.stores.isEmpty) {
-              return const Center(
+      body: AppBackground(
+        child: Obx(() {
+          switch (controller.status.value) {
+            case ViewStatus.idle:
+            case ViewStatus.loading:
+              return const Center(child: CircularProgressIndicator());
+            case ViewStatus.error:
+              return Center(
                 child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text(
-                    'No active stores are assigned to this admin account.',
-                    textAlign: TextAlign.center,
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        controller.errorMessage.value ??
+                            'Could not load staff requests.',
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton(
+                        onPressed: controller.loadRequests,
+                        child: const Text('Retry'),
+                      ),
+                    ],
                   ),
                 ),
               );
-            }
-            return RefreshIndicator(
-              onRefresh: controller.loadRequests,
-              child: ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: controller.pendingRequests.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  return _RequestCard(
-                    request: controller.pendingRequests[index],
-                    controller: controller,
-                  );
-                },
-              ),
-            );
-        }
-      }),
+            case ViewStatus.empty:
+              return const Center(child: Text('No pending staff requests.'));
+            case ViewStatus.success:
+              if (controller.stores.isEmpty) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text(
+                      'No active stores are assigned to this admin account.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                );
+              }
+              return RefreshIndicator(
+                onRefresh: controller.loadRequests,
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: controller.pendingRequests.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    return _RequestCard(
+                      request: controller.pendingRequests[index],
+                      controller: controller,
+                    );
+                  },
+                ),
+              );
+          }
+        }),
+      ),
     );
   }
 }

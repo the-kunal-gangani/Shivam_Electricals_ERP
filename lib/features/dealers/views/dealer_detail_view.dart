@@ -5,6 +5,7 @@ import 'package:shivam_electricals/core/utils/date_format.dart';
 import 'package:shivam_electricals/core/utils/money.dart';
 import 'package:shivam_electricals/core/widgets/amount_note_dialog.dart';
 import 'package:shivam_electricals/core/widgets/state_view.dart';
+import 'package:shivam_electricals/core/widgets/app_ui.dart';
 import 'package:shivam_electricals/features/dealers/controllers/dealer_detail_controller.dart';
 import 'package:shivam_electricals/features/dealers/data/models/dealer.dart';
 import 'package:shivam_electricals/features/dealers/data/models/ledger_entry.dart';
@@ -64,55 +65,59 @@ class DealerDetailView extends GetView<DealerDetailController> {
             ),
         ],
       ),
-      body: StateView(
-        controller: controller,
-        onRetry: controller.reload,
-        builder: () {
-          final dealer = controller.dealer.value;
-          if (dealer == null) return const SizedBox.shrink();
-          return ListView.builder(
-            controller: controller.scroll,
-            padding: const EdgeInsets.only(bottom: 24),
-            itemCount: controller.isOwner ? controller.entries.length + 3 : 2,
-            itemBuilder: (context, index) {
-              if (index == 0) {
-                return _Header(dealer: dealer, controller: controller);
-              }
-              if (!controller.isOwner) {
-                return const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text('The full statement is available to the owner.'),
-                );
-              }
-              if (index == 1) {
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                  child: Text(
-                    'Statement',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                );
-              }
-              final position = index - 2;
-              if (position == controller.entries.length) {
-                return Obx(
-                  () => controller.loadingMore.value
-                      ? const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Center(child: CircularProgressIndicator()),
-                        )
-                      : (controller.entries.isEmpty
-                            ? const Padding(
-                                padding: EdgeInsets.all(16),
-                                child: Text('No entries yet.'),
-                              )
-                            : const SizedBox.shrink()),
-                );
-              }
-              return _LedgerRow(entry: controller.entries[position]);
-            },
-          );
-        },
+      body: AppBackground(
+        child: StateView(
+          controller: controller,
+          onRetry: controller.reload,
+          builder: () {
+            final dealer = controller.dealer.value;
+            if (dealer == null) return const SizedBox.shrink();
+            return ListView.builder(
+              controller: controller.scroll,
+              padding: const EdgeInsets.only(bottom: 24),
+              itemCount: controller.isOwner ? controller.entries.length + 3 : 2,
+              itemBuilder: (context, index) {
+                if (index == 0) {
+                  return _Header(dealer: dealer, controller: controller);
+                }
+                if (!controller.isOwner) {
+                  return const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text(
+                      'The full statement is available to the owner.',
+                    ),
+                  );
+                }
+                if (index == 1) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                    child: Text(
+                      'Statement',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  );
+                }
+                final position = index - 2;
+                if (position == controller.entries.length) {
+                  return Obx(
+                    () => controller.loadingMore.value
+                        ? const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Center(child: CircularProgressIndicator()),
+                          )
+                        : (controller.entries.isEmpty
+                              ? const Padding(
+                                  padding: EdgeInsets.all(16),
+                                  child: Text('No entries yet.'),
+                                )
+                              : const SizedBox.shrink()),
+                  );
+                }
+                return _LedgerRow(entry: controller.entries[position]);
+              },
+            );
+          },
+        ),
       ),
     );
   }

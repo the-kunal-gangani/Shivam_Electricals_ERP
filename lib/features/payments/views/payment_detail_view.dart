@@ -5,6 +5,7 @@ import 'package:shivam_electricals/core/utils/date_format.dart';
 import 'package:shivam_electricals/core/utils/money.dart';
 import 'package:shivam_electricals/core/widgets/reason_dialog.dart';
 import 'package:shivam_electricals/core/widgets/state_view.dart';
+import 'package:shivam_electricals/core/widgets/app_ui.dart';
 import 'package:shivam_electricals/features/payments/controllers/payment_detail_controller.dart';
 import 'package:shivam_electricals/features/payments/data/models/payment.dart';
 
@@ -49,14 +50,16 @@ class PaymentDetailView extends GetView<PaymentDetailController> {
           ),
         ],
       ),
-      body: StateView(
-        controller: controller,
-        onRetry: controller.reload,
-        builder: () {
-          final payment = controller.payment.value;
-          if (payment == null) return const SizedBox.shrink();
-          return _Content(payment: payment, controller: controller);
-        },
+      body: AppBackground(
+        child: StateView(
+          controller: controller,
+          onRetry: controller.reload,
+          builder: () {
+            final payment = controller.payment.value;
+            if (payment == null) return const SizedBox.shrink();
+            return _Content(payment: payment, controller: controller);
+          },
+        ),
       ),
       bottomNavigationBar: Obx(
         () => controller.canVoid

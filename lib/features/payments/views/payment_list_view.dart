@@ -4,6 +4,7 @@ import 'package:shivam_electricals/core/theme/app_colors.dart';
 import 'package:shivam_electricals/core/utils/date_format.dart';
 import 'package:shivam_electricals/core/utils/money.dart';
 import 'package:shivam_electricals/core/widgets/state_view.dart';
+import 'package:shivam_electricals/core/widgets/app_ui.dart';
 import 'package:shivam_electricals/features/payments/controllers/payment_list_controller.dart';
 import 'package:shivam_electricals/features/payments/data/models/payment.dart';
 
@@ -19,45 +20,47 @@ class PaymentListView extends GetView<PaymentListController> {
         icon: const Icon(Icons.add),
         label: const Text('Record payment'),
       ),
-      body: Column(
-        children: [
-          const _StatusChips(),
-          Expanded(
-            child: StateView(
-              controller: controller,
-              onRetry: controller.reload,
-              emptyMessage: 'No payments yet.',
-              builder: () => RefreshIndicator(
-                onRefresh: controller.reload,
-                child: ListView.separated(
-                  controller: controller.scroll,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.only(bottom: 96),
-                  itemCount: controller.items.length + 1,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, index) {
-                    if (index == controller.items.length) {
-                      return Obx(
-                        () => controller.loadingMore.value
-                            ? const Padding(
-                                padding: EdgeInsets.all(16),
-                                child: Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                              )
-                            : const SizedBox.shrink(),
+      body: AppBackground(
+        child: Column(
+          children: [
+            const _StatusChips(),
+            Expanded(
+              child: StateView(
+                controller: controller,
+                onRetry: controller.reload,
+                emptyMessage: 'No payments yet.',
+                builder: () => RefreshIndicator(
+                  onRefresh: controller.reload,
+                  child: ListView.separated(
+                    controller: controller.scroll,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.only(bottom: 96),
+                    itemCount: controller.items.length + 1,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      if (index == controller.items.length) {
+                        return Obx(
+                          () => controller.loadingMore.value
+                              ? const Padding(
+                                  padding: EdgeInsets.all(16),
+                                  child: Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                        );
+                      }
+                      return _PaymentTile(
+                        payment: controller.items[index],
+                        onTap: controller.open,
                       );
-                    }
-                    return _PaymentTile(
-                      payment: controller.items[index],
-                      onTap: controller.open,
-                    );
-                  },
+                    },
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
